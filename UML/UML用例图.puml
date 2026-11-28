@@ -1,0 +1,56 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+
+actor "游客" as Guest
+actor "买家" as Buyer
+actor "卖家" as Seller
+actor "管理员" as Admin
+
+rectangle 二手交易系统 {
+  usecase "浏览与搜索商品" as UC1
+  usecase "查看商品详情" as UC2
+  
+  usecase "发起私聊" as UC3
+  usecase "发起预约" as UC4
+  usecase "取消预约" as UC5
+  usecase "确认交易完成" as UC6
+  usecase "举报" as UC7
+  
+  usecase "开通卖家/认证" as UC8
+  usecase "发布/修改商品" as UC9
+  usecase "确认预约/取消" as UC10
+  
+  usecase "审核商品" as UC11
+  usecase "处理举报" as UC12
+  usecase "封禁用户" as UC13
+  usecase "查看处理记录" as UC14
+}
+
+Guest --> UC1
+Guest --> UC2
+
+Buyer --> UC1
+Buyer --> UC2
+Buyer --> UC3
+Buyer --> UC4
+Buyer --> UC5
+Buyer --> UC6
+Buyer --> UC7
+
+Seller --> UC1
+Seller --> UC8
+Seller --> UC9
+Seller --> UC10
+Seller --> UC6
+Seller --> UC7
+
+Admin --> UC11
+Admin --> UC12
+Admin --> UC13
+Admin --> UC14
+
+UC4 ..> UC3 : <<include>> (需先沟通)
+UC8 ..> UC9 : <<include>> (认证后才能发布)
+UC9 ..> UC10 : <<include>> (发布后才能被预约)
+@enduml

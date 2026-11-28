@@ -1,0 +1,57 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+class User {
+  - userId: String
+  - phone: String
+  - role: String
+  - campus: String
+  - isCertified: Boolean
+  + login(phone, code): Boolean
+  + certify(campusCode): Boolean
+  + becomeSeller(): Boolean
+}
+
+class Product {
+  - productId: String
+  - title: String
+  - price: Double
+  - status: String
+  - description: String
+  - campus: String
+  + publish(): void
+  + edit(): void
+  + audit(boolean pass): void
+}
+
+class Reservation {
+  - reservationId: String
+  - status: String
+  - createTime: Date
+  + create(): void
+  + cancel(): void
+  + confirm(): void
+}
+
+class ChatMessage {
+  - messageId: String
+  - content: String
+  - sendTime: Date
+  - isReported: Boolean
+  + send(): void
+  + report(): void
+}
+
+class Admin {
+  + auditProduct(productId): void
+  + handleReport(reportId): void
+  + banUser(userId): void
+}
+
+User "1" -- "0..*" Product : 发布 >
+User "1" -- "0..*" Reservation : 发起 >
+Product "1" -- "0..*" Reservation : 关联 >
+User "1" -- "0..*" ChatMessage : 发送/接收 >
+Admin -- User : 管理 >
+Admin -- Product : 审核/下架 >
+@enduml
