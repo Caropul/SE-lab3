@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "campus-trade"
+version = "1.0.0"
+description = "校园二手交易平台（桌面版，Python + Tkinter + SQLite）"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "selab3" }]
+dependencies = []
+
+[tool.setuptools]
+packages = ["campus_trade"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q -p no:tmpdir -p no:cacheprovider"
+pythonpath = ["."]
+
+[tool.pylint.main]
+py-version = "3.13"
+
+[tool.pylint.format]
+max-line-length = 100

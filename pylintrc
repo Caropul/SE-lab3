@@ -1,0 +1,28 @@
+[MASTER]
+py-version = 3.13
+jobs = 1
+
+[FORMAT]
+max-line-length = 100
+indent-string = '    '
+
+[MESSAGES CONTROL]
+# Rationale: this is a deliberately layered desktop application.
+# - Domain dataclasses legitimately carry many fields.
+# - Service constructors receive explicit dependencies (no hidden global state),
+#   which exceeds the default five-argument limit.
+# - Transaction/authorisation boilerplate repeats by design in each use case.
+# - Layered adapters contain structurally similar code by construction.
+disable =
+    duplicate-code,
+    too-many-instance-attributes,
+    too-many-arguments,
+    too-many-positional-arguments,
+    too-many-locals,
+    too-many-public-methods,
+    too-many-return-statements,
+    attribute-defined-outside-init,
+    too-many-lines
+
+[REPORTS]
+score = yes
