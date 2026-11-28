@@ -86,7 +86,7 @@ campus_trade/
 └── utils.py                 ID、时间、分页、价格格式化
 tests/                       114 个 pytest 用例
 scripts/                     截图、演示数据、代码统计、备份
-docs/                        实验报告、AI 辅助记录、需求对照表、截图
+docs/                        项目说明、AI 辅助记录、需求对照表、截图
 ```
 
 调用方向严格单向：`ui → services → data → SQLite`，`domain` 被各层共享且不依赖框架。
