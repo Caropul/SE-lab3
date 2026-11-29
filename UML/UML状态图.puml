@@ -1,21 +1,74 @@
 @startuml
-[*] --> 草稿 : 卖家创建商品
-草稿 --> 待审核 : 提交审核
-待审核 --> 已发布 : 管理员审核通过
-待审核 --> 草稿 : 管理员驳回(发送系统通知)
-待审核 --> 草稿 : 卖家主动撤回
+skinparam defaultFontName "Microsoft YaHei"
+skinparam defaultFontSize 12
+skinparam dpi 110
+skinparam state {
+  BackgroundColor #F7FAFA
+  BorderColor #5F7D7D
+}
 
-已发布 --> 已预订 : 卖家确认某买家的预约\n(其他申请自动取消并通知)
-已发布 --> 已下架 : 卖家主动下架
-已发布 --> 违规下架 : 管理员违规下架
+title 校园易物——商品状态图（按最新实现整理）
 
-已预订 --> 已发布 : 买家取消 / 卖家反悔取消\n(重新开放预约)
-已预订 --> 已售出 : 双方共同确认交易完成
+state "草稿" as DRAFT
+state "待审核" as PENDING
+state "已发布" as PUBLISHED
+state "已预订" as RESERVED
+state "已下架" as OFFLINE
+state "违规下架" as VIOLATED
+state "已售出" as SOLD
+state "交易待处理" as DISPUTED
+state "回收站" as DELETED
 
-已下架 --> 草稿 : 卖家编辑后重新提交
-违规下架 --> 草稿 : 卖家修改(轻微违规)
-违规下架 --> [*] : 管理员强制删除(后台留痕)
+[*] --> DRAFT : 卖家创建商品
+DRAFT --> PENDING : 提交审核
+DRAFT --> DELETED : 删除
+PENDING --> PUBLISHED : 管理员审核通过
+PENDING --> DRAFT : 管理员驳回 / 卖家撤回
+PENDING --> DELETED : 删除
 
-已售出 --> [*] : 交易结束(卖家不可更改)
-已售出 --> 已发布 : 管理员处理纠纷例外回退
+PUBLISHED --> RESERVED : 卖家确认某买家的预约\n（其他申请自动取消并通知）
+PUBLISHED --> OFFLINE : 卖家主动下架
+PUBLISHED --> VIOLATED : 管理员违规下架
+PUBLISHED --> DELETED : 卖家删除到回收站
+
+RESERVED --> PUBLISHED : 买家取消 / 卖家取消\n（商品重新开放）
+RESERVED --> SOLD : 买卖双方共同确认交易完成
+RESERVED --> DISPUTED : 申请平台介入 / 单方确认超时
+
+OFFLINE --> DRAFT : 卖家编辑
+OFFLINE --> PENDING : 卖家重新提交审核
+OFFLINE --> DELETED : 删除
+
+VIOLATED --> DRAFT : 卖家修改（轻微违规整改）
+VIOLATED --> [*] : 管理员强制删除（后台留痕）
+
+SOLD --> PUBLISHED : 管理员处理纠纷例外回退
+SOLD --> [*] : 交易结束（卖家不可编辑）
+
+DISPUTED --> SOLD : 管理员核实交易完成
+DISPUTED --> PUBLISHED : 管理员释放商品
+DISPUTED --> DELETED : 管理员强制删除
+
+DELETED --> DRAFT : 卖家恢复（30 天内）
+DELETED --> [*] : 卖家彻底删除 / 管理员强制删除
+
+note right of PUBLISHED
+  已发布商品修改不直接改变主状态：
+  新内容写入 product_revisions，
+  审核期间线上继续展示旧版本；
+  审核通过后原子替换，驳回则保留旧版本。
+end note
+
+note right of DISPUTED
+  单方确认超时或申请介入后冻结；
+  不会自动回到已发布，
+  必须由管理员判定为已售出或释放。
+end note
+
+note bottom of DELETED
+  普通删除进入回收站，30 天内可恢复；
+  严重违规或彻底删除为永久删除，
+  操作前后状态写入 audit_logs。
+end note
+
 @enduml

@@ -1,56 +1,91 @@
 @startuml
 left to right direction
 skinparam packageStyle rectangle
+skinparam defaultFontName "Microsoft YaHei"
+skinparam defaultFontSize 11
+skinparam dpi 110
+
+title 校园易物——用例图
 
 actor "游客" as Guest
 actor "买家" as Buyer
 actor "卖家" as Seller
 actor "管理员" as Admin
 
-rectangle 二手交易系统 {
-  usecase "浏览与搜索商品" as UC1
-  usecase "查看商品详情" as UC2
-  
-  usecase "发起私聊" as UC3
-  usecase "发起预约" as UC4
-  usecase "取消预约" as UC5
-  usecase "确认交易完成" as UC6
-  usecase "举报" as UC7
-  
-  usecase "开通卖家/认证" as UC8
-  usecase "发布/修改商品" as UC9
-  usecase "确认预约/取消" as UC10
-  
-  usecase "审核商品" as UC11
-  usecase "处理举报" as UC12
-  usecase "封禁用户" as UC13
-  usecase "查看处理记录" as UC14
+rectangle "校园易物桌面客户端" {
+  usecase "浏览 / 搜索商品" as UC_BROWSE
+  usecase "查看商品详情" as UC_DETAIL
+  usecase "登录 / 注册" as UC_LOGIN
+  usecase "收藏商品" as UC_FAV
+  usecase "发起私聊" as UC_CHAT
+  usecase "发起预约" as UC_RESERVE
+  usecase "取消预约" as UC_CANCEL
+  usecase "确认交易完成" as UC_TRADE
+  usecase "申请平台介入" as UC_DISPUTE
+  usecase "举报" as UC_REPORT
+  usecase "查看通知 / 消息" as UC_NOTIFY
+
+  usecase "校园认证" as UC_CERT
+  usecase "发布 / 修改商品" as UC_PUBLISH
+  usecase "提交审核 / 撤回" as UC_SUBMIT
+  usecase "下架 / 删除 / 恢复" as UC_MANAGE
+  usecase "确认 / 拒绝预约" as UC_CONFIRM
+  usecase "查看经营数据" as UC_SELLER_STATS
+
+  usecase "审核商品" as UC_AUDIT
+  usecase "违规下架 / 强制删除" as UC_VIOLATE
+  usecase "处理举报" as UC_HANDLE_REPORT
+  usecase "查看被举报私聊" as UC_VIEW_CHAT
+  usecase "封禁 / 解封用户" as UC_BAN
+  usecase "处理交易纠纷" as UC_RESOLVE
+  usecase "查看审计日志" as UC_AUDIT_LOG
+  usecase "查看平台统计" as UC_ADMIN_STATS
 }
 
-Guest --> UC1
-Guest --> UC2
+Guest --> UC_BROWSE
+Guest --> UC_DETAIL
+Guest --> UC_LOGIN
 
-Buyer --> UC1
-Buyer --> UC2
-Buyer --> UC3
-Buyer --> UC4
-Buyer --> UC5
-Buyer --> UC6
-Buyer --> UC7
+Buyer --> UC_BROWSE
+Buyer --> UC_DETAIL
+Buyer --> UC_FAV
+Buyer --> UC_CHAT
+Buyer --> UC_RESERVE
+Buyer --> UC_CANCEL
+Buyer --> UC_TRADE
+Buyer --> UC_DISPUTE
+Buyer --> UC_REPORT
+Buyer --> UC_NOTIFY
 
-Seller --> UC1
-Seller --> UC8
-Seller --> UC9
-Seller --> UC10
-Seller --> UC6
-Seller --> UC7
+Seller --> UC_CERT
+Seller --> UC_PUBLISH
+Seller --> UC_SUBMIT
+Seller --> UC_MANAGE
+Seller --> UC_CONFIRM
+Seller --> UC_CANCEL
+Seller --> UC_TRADE
+Seller --> UC_REPORT
+Seller --> UC_NOTIFY
+Seller --> UC_SELLER_STATS
 
-Admin --> UC11
-Admin --> UC12
-Admin --> UC13
-Admin --> UC14
+Admin --> UC_AUDIT
+Admin --> UC_VIOLATE
+Admin --> UC_HANDLE_REPORT
+Admin --> UC_VIEW_CHAT
+Admin --> UC_BAN
+Admin --> UC_RESOLVE
+Admin --> UC_AUDIT_LOG
+Admin --> UC_ADMIN_STATS
 
-UC4 ..> UC3 : <<include>> (需先沟通)
-UC8 ..> UC9 : <<include>> (认证后才能发布)
-UC9 ..> UC10 : <<include>> (发布后才能被预约)
+UC_RESERVE ..> UC_LOGIN : <<include>>
+UC_CHAT ..> UC_LOGIN : <<include>>
+UC_PUBLISH ..> UC_CERT : <<include>>\n认证后才能发布
+UC_VIEW_CHAT ..> UC_HANDLE_REPORT : <<include>>\n管理员仅能通过举报查看
+
+note bottom of UC_LOGIN
+  游客可浏览和搜索；
+  预约、私聊、收藏、举报等操作需登录。
+  权限在服务层校验，界面隐藏按钮不作为安全边界。
+end note
+
 @enduml

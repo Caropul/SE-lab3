@@ -1,57 +1,184 @@
 @startuml
 skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam defaultFontName "Microsoft YaHei"
+skinparam defaultFontSize 11
+skinparam dpi 110
+hide empty members
 
-class User {
-  - userId: String
-  - phone: String
-  - role: String
-  - campus: String
-  - isCertified: Boolean
-  + login(phone, code): Boolean
-  + certify(campusCode): Boolean
-  + becomeSeller(): Boolean
+title 校园易物——领域类图（services 用例层见组件图）
+
+package "domain 领域层" {
+  class User {
+    - userId: String
+    - phone: String
+    - nickname: String
+    - role: UserRole
+    - campus: String
+    - school: String
+    - isCertified: Boolean
+    - status: UserStatus
+    - createdAt: DateTime
+    - lastLoginAt: DateTime
+    + isSeller: Boolean
+    + maskedPhone: String
+  }
+
+  class Product {
+    - productId: String
+    - sellerId: String
+    - title: String
+    - price: Decimal
+    - originalPrice: Decimal
+    - description: String
+    - category: String
+    - condition: String
+    - campus: String
+    - school: String
+    - tradeLocation: String
+    - images: String[]
+    - status: ProductStatus
+    - rejectReason: String
+    - violationReason: String
+    - viewCount: Integer
+    - favoriteCount: Integer
+    - publishedAt: DateTime
+    + isPubliclyVisible: Boolean
+    + displayStatusLabel: String
+  }
+
+  class ProductRevision {
+    - revisionId: String
+    - productId: String
+    - title: String
+    - price: Decimal
+    - description: String
+    - images: String[]
+    - submittedAt: DateTime
+    + toInput(): ProductInput
+  }
+
+  class Reservation {
+    - reservationId: String
+    - productId: String
+    - buyerId: String
+    - status: ReservationStatus
+    - note: String
+    - createdAt: DateTime
+    - updatedAt: DateTime
+  }
+
+  class TradeConfirmation {
+    - productId: String
+    - userId: String
+    - role: String
+    - confirmedAt: DateTime
+  }
+
+  class Conversation {
+    - conversationId: String
+    - productId: String
+    - buyerId: String
+    - sellerId: String
+    - status: ConversationStatus
+    - updatedAt: DateTime
+  }
+
+  class ChatMessage {
+    - messageId: String
+    - conversationId: String
+    - senderId: String
+    - content: String
+    - createdAt: DateTime
+    - isReported: Boolean
+  }
+
+  class Notification {
+    - notificationId: String
+    - userId: String
+    - kind: NotificationType
+    - title: String
+    - content: String
+    - relatedProductId: String
+    - isRead: Boolean
+    - isImportant: Boolean
+    - createdAt: DateTime
+  }
+
+  class Report {
+    - reportId: String
+    - reporterId: String
+    - targetType: ReportTargetType
+    - targetId: String
+    - reason: String
+    - status: ReportStatus
+    - handledBy: String
+    - resolution: String
+    - createdAt: DateTime
+  }
+
+  class AuditLog {
+    - logId: String
+    - operatorId: String
+    - action: AuditAction
+    - targetType: String
+    - targetId: String
+    - beforeState: String
+    - afterState: String
+    - reason: String
+    - result: String
+    - createdAt: DateTime
+  }
+
+  enum UserRole {
+    BUYER
+    SELLER
+    ADMIN
+  }
+
+  enum ProductStatus {
+    DRAFT
+    PENDING
+    PUBLISHED
+    RESERVED
+    OFFLINE
+    VIOLATED
+    SOLD
+    DISPUTED
+    DELETED
+  }
+
+  enum ReservationStatus {
+    PENDING
+    CONFIRMED
+    CANCELLED
+    REJECTED
+    COMPLETED
+  }
 }
 
-class Product {
-  - productId: String
-  - title: String
-  - price: Double
-  - status: String
-  - description: String
-  - campus: String
-  + publish(): void
-  + edit(): void
-  + audit(boolean pass): void
-}
+User "1" -- "0..*" Product : 发布
+User "1" -- "0..*" Reservation : 发起
+Product "1" -- "0..*" Reservation : 关联
+Product "1" -- "0..1" ProductRevision : 修改待审核
+Reservation "1" -- "0..2" TradeConfirmation : 双方确认
+Product "1" -- "0..*" Conversation : 关联
+User "1" -- "0..*" Conversation : 参与买卖
+Conversation "1" -- "0..*" ChatMessage : 包含
+User "1" -- "0..*" Notification : 接收
+User "1" -- "0..*" Report : 提交
+User "1" -- "0..*" AuditLog : 操作人
 
-class Reservation {
-  - reservationId: String
-  - status: String
-  - createTime: Date
-  + create(): void
-  + cancel(): void
-  + confirm(): void
-}
+Product --> ProductStatus
+Reservation --> ReservationStatus
+User --> UserRole
 
-class ChatMessage {
-  - messageId: String
-  - content: String
-  - sendTime: Date
-  - isReported: Boolean
-  + send(): void
-  + report(): void
-}
+note bottom
+  业务用例由 services 层实现：
+  AuthService、UserService、ProductService、SearchService、
+  ReservationService、ChatService、NotificationService、
+  ReportService、AdminService、StatsService、AuditService。
+  服务层负责权限、事务、通知与审计；实体只保存数据与不变量。
+end note
 
-class Admin {
-  + auditProduct(productId): void
-  + handleReport(reportId): void
-  + banUser(userId): void
-}
-
-User "1" -- "0..*" Product : 发布 >
-User "1" -- "0..*" Reservation : 发起 >
-Product "1" -- "0..*" Reservation : 关联 >
-User "1" -- "0..*" ChatMessage : 发送/接收 >
-Admin -- User : 管理 >
-Admin -- Product : 审核/下架 >
 @enduml

@@ -1,40 +1,97 @@
 @startuml
-package "前端展示层" {
-  [买家/卖家 Web端]
-  [管理员后台]
+skinparam componentStyle rectangle
+skinparam packageStyle rectangle
+skinparam defaultFontName "Microsoft YaHei"
+skinparam defaultFontSize 11
+skinparam dpi 110
+
+title 校园易物——组件与分层架构
+
+package "展示层（Tkinter 桌面客户端）" {
+  [登录 / 注册页] as Login
+  [买家首页 / 搜索] as Browse
+  [商品详情] as Detail
+  [卖家中心] as SellerCenter
+  [消息中心] as MessageCenter
+  [管理工作台] as AdminConsole
+  [个人中心] as Profile
 }
 
-package "业务逻辑层" {
-  [用户认证组件]
-  [商品管理组件]
-  [预约交易组件]
-  [通知与聊天组件]
-  [搜索组件]
+package "业务逻辑层（services）" {
+  [AuthService\n认证] as Auth
+  [UserService\n认证资料] as UserService
+  [ProductService\n商品] as ProductService
+  [SearchService\n搜索] as SearchService
+  [ReservationService\n预约 / 交易] as ReservationService
+  [NotificationService\n通知] as NotificationService
+  [ChatService\n私聊] as ChatService
+  [ReportService\n举报] as ReportService
+  [AdminService\n治理] as AdminService
+  [StatsService\n统计] as StatsService
+  [AuditService\n审计] as AuditService
 }
 
-package "数据访问层" {
-  database "MySQL 数据库" {
-    [用户表]
-    [商品表]
-    [预约表]
-    [消息表]
+package "数据访问层（data）" {
+  [Repository 仓储] as Repository
+  database "SQLite 3（WAL）" as DB {
+    [users]
+    [verification_codes]
+    [products]
+    [product_revisions]
+    [reservations]
+    [trade_confirmations]
+    [notifications]
+    [conversations / messages] as Conversations
+    [reports]
+    [audit_logs]
   }
 }
 
-[买家/卖家 Web端] --> [用户认证组件] : 登录/认证
-[买家/卖家 Web端] --> [商品管理组件] : 发布/修改
-[买家/卖家 Web端] --> [预约交易组件] : 预约/确认
-[买家/卖家 Web端] --> [通知与聊天组件] : 私聊/通知
-[买家/卖家 Web端] --> [搜索组件] : 多条件搜索
+Login --> Auth : 验证码登录/换绑
+Browse --> SearchService : 组合搜索
+Browse --> ProductService : 商品列表
+Detail --> ProductService : 详情/收藏
+Detail --> ReservationService : 预约
+Detail --> ChatService : 私聊
+SellerCenter --> ProductService : 发布/修改/审核状态
+SellerCenter --> ReservationService : 确认/取消/交易
+SellerCenter --> StatsService : 经营数据
+MessageCenter --> NotificationService : 系统通知
+MessageCenter --> ChatService : 会话消息
+AdminConsole --> ProductService : 审核/违规
+AdminConsole --> ReportService : 举报处理
+AdminConsole --> AdminService : 封禁/解封
+AdminConsole --> AuditService : 审计查询
+AdminConsole --> StatsService : 平台数据
+Profile --> UserService : 校园认证
+Profile --> Auth : 换绑手机号
 
-[管理员后台] --> [商品管理组件] : 审核/违规处理
-[管理员后台] --> [用户认证组件] : 封禁/解封
+ProductService ..> NotificationService : 审核/违规通知
+ReservationService ..> NotificationService : 预约/交易通知
+ReportService ..> NotificationService : 举报结果
+ProductService ..> AuditService : 商品审核留痕
+ReservationService ..> AuditService : 交易/纠纷留痕
+ReportService ..> AuditService : 查看被举报私聊留痕
+AdminService ..> AuditService : 封禁留痕
 
-[商品管理组件] ..> [通知与聊天组件] : 触发通知
-[预约交易组件] ..> [通知与聊天组件] : 触发通知
+Auth --> Repository
+UserService --> Repository
+ProductService --> Repository
+SearchService --> Repository
+ReservationService --> Repository
+NotificationService --> Repository
+ChatService --> Repository
+ReportService --> Repository
+AdminService --> Repository
+StatsService --> Repository
+AuditService --> Repository
 
-[用户认证组件] --> [用户表]
-[商品管理组件] --> [商品表]
-[预约交易组件] --> [预约表]
-[通知与聊天组件] --> [消息表]
+Repository --> DB : 参数化 SQL / 事务
+
+note right of Repository
+  所有 SQL 均参数化；
+  写操作在 BEGIN IMMEDIATE 事务中执行，
+  预约确认使用条件更新与部分唯一索引。
+end note
+
 @enduml
